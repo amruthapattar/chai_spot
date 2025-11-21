@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chai Spot — Chatbot</title>
+
+  <style>
+    /* ========== THEME (Classic Masala Chai) ========== */
+    :root{
+      --tea-brown: #c57a3a;
+      --tea-dark:  #8b5e34;
+      --tea-cream: #f5e6d3;
+      --bubble-bot: #f3d9b1;
+      --bubble-user:#fff3e8;
+      --accent:     #b66a2e;
+      --text-dark:  #4a2c18;
+      --muted:      #9b7a5b;
+    }
+
+    /* ===== base ===== */
+    html,body{height:100%;margin:0;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+    button{font-family:inherit}
+
+    /* ===== floating chat button (B1 round) ===== */
+    .cs-chat-btn{
+      position:fixed;
+      bottom:22px;
+      right:22px;
+      width:66px;height:66px;
+      border-radius:50%;
+      background:linear-gradient(180deg,var(--tea-brown),var(--accent));
+      color:#fff;
+      display:flex;align-items:center;justify-content:center;
+      font-size:26px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.25);
+      cursor:pointer;z-index:99999;border:none;
+      transition:transform .18s ease;
+    }
+    .cs-chat-btn:hover{transform:scale(1.06)}
+
+    /* ===== chat window (hidden by default) ===== */
+    .cs-chat-window{
+      position:fixed;
+      bottom:98px;
+      right:20px;
+      width:360px;
+      height:520px;
+      max-width:calc(100% - 40px);
+      background:linear-gradient(180deg, rgba(255,255,255,0.98), var(--tea-cream));
+      border-radius:16px;
+      box-shadow:0 18px 40px rgba(0,0,0,0.28);
+      display:none;
+      flex-direction:column;
+      overflow:hidden;
+      z-index:99999;
+    }
+
+    /* header */
+    .cs-header{
+      background:linear-gradient(90deg,var(--tea-dark),var(--tea-brown));
+      color:#fff;padding:12px 14px;font-weight:700;display:flex;gap:12px;align-items:center;
+    }
+    .cs-header .logo{
+      width:40px;height:40px;border-radius:10px;background:#fff3d6;color:var(--tea-dark);
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);
+    }
+    .cs-header .meta{font-size:0.95rem;line-height:1}
+    .cs-header .meta .sm{font-size:0.80rem;opacity:0.95;font-weight:500;color:rgba(255,255,255,0.95)}
+
+    /* body */
+    .cs-body{padding:12px;background:transparent;display:flex;flex-direction:column;height:100%}
+    .cs-messages{flex:1;overflow-y:auto;padding-right:6px;margin-bottom:6px;display:flex;flex-direction:column;gap:8px}
+
+    /* Rounded soft bubbles (A) */
+    .cs-msg{display:flex;gap:8px;align-items:flex-end}
+    .cs-msg.bot{justify-content:flex-start}
+    .cs-msg.user{justify-content:flex-end}
+    .cs-bubble{
+      max-width:78%;padding:10px 14px;border-radius:14px;line-height:1.35;font-size:0.95rem;box-shadow:0 3px 10px rgba(0,0,0,0.04);
+      word-wrap:break-word;
+    }
+    .cs-bubble.bot{background:var(--bubble-bot);color:var(--text-dark);border-bottom-left-radius:6px}
+    .cs-bubble.user{background:var(--bubble-user);color:var(--text-dark);border-bottom-right-radius:6px}
+
+    /* typing indicator */
+    .typing{display:inline-flex;gap:4px;align-items:center}
+    .dot{width:6px;height:6px;background:var(--tea-dark);border-radius:50%;opacity:.85;animation:blink 1s infinite}
+    .dot:nth-child(2){animation-delay:0.15s}
+    .dot:nth-child(3){animation-delay:0.3s}
+    @keyframes blink{0%{opacity:.15;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}100%{opacity:.15;transform:translateY(0)}}
+
+    /* quick buttons */
+    .cs-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .cs-quick button{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:8px 10px;border-radius:999px;font-size:0.85rem;cursor:pointer;color:var(--text-dark)}
+    .cs-quick button:hover{background:rgba(0,0,0,0.02)}
+
+    /* input */
+    .cs-input{display:flex;gap:8px;padding-top:8px;align-items:center}
+    .cs-input input{
+      flex:1;padding:12px 14px;border-radius:999px;border:1px solid #e7d5bf;background:#fff;outline:none;font-size:0.95rem;color:var(--text-dark);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    /* send button (S1 round icon) */
+    .cs-input button.send{
+      width:46px;height:46px;border-radius:50%;border:none;background:linear-gradient(180deg,var(--tea-brown),var(--accent));color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+      box-shadow:0 6px 18px rgba(182,106,46,0.18);
+    }
+    .cs-input button.send:active{transform:translateY(1px)}
+
+    /* responsive tweak */
+    @media(max-width:420px){
+      .cs-chat-window{ right:10px; left:10px; width:auto; bottom:90px; height:460px;}
+    }
+
+    /* small helper to style links inside bubble */
+    .cs-bubble a{color:var(--tea-dark);text-decoration:underline}
+  </style>
+</head>
+<body>
+
+  <!-- button -->
+  <button class="cs-chat-btn" id="csBtn" aria-label="Chat with Chai Spot" title="Chat with Chai Spot">☕</button>
+
+  <!-- chat window -->
+  <div class="cs-chat-window" id="csWindow" role="dialog" aria-live="polite" aria-label="Chai Spot Chat" aria-hidden="true">
+    <div class="cs-header">
+      <div class="logo">☕</div>
+      <div>
+        <div style="font-size:0.98rem">Chai Spot Assistant</div>
+        
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-messages" id="csMessages" aria-live="polite">
+        <!-- initial greeting -->
+        <div class="cs-msg bot"><div class="cs-bubble bot">Namaste! 👋 I'm Chai Spot Assistant.</div></div>
+      </div>
+
+      <!-- quick buttons -->
+      <!--<div class="cs-quick" id="csQuick" aria-hidden="false">
+        <--!button data-q="menu"></button>
+        <button data-q="hours"></button>
+        <button data-q="location">Location</button>
+        <button data-q="order">Order</button>
+        <button data-q="offers">Offers</button>
+        <button data-q="gallery">Gallery</button-->
+      </div>
+
+      <!-- input -->
+      <div class="cs-input" style="margin-top:8px;">
+        <input id="csInput" type="text" placeholder="Type a message (e.g. 'menu')" aria-label="Chat input">
+        <button class="send" id="csSend" aria-label="Send message">✈</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const btn = document.getElementById('csBtn');
+  const win = document.getElementById('csWindow');
+  const msgBox = document.getElementById('csMessages');
+  const input = document.getElementById('csInput');
+  const send = document.getElementById('csSend');
+  const quick = document.getElementById('csQuick');
+
+  /* ========== DATA (merged, all commands) ========== */
+  const data = {
+
+    
+    menu: `Here's our menu! 😄\n• Masala Chai\n• Kulhad Chai\n• Ginger / Elaichi / Chocolate Chai\n• Cold Tea / Iced Tea\n• Snacks: bun maska, maggi, biscuits, sandwiches.`,
+    prices: `Our prices (pocket friendly! 😊):\n• Masala Chai – ₹40\n• Kulhad Chai – ₹60\n• Ginger/Elaichi/Choco – ₹45\n• Iced Tea – ₹50\n• Snacks from ₹30 onwards.`,
+    hours: `⏰ Opening Hours:\nMon–Sun: 5:00 AM – 10:00 PM`,
+    location: `📍 We are located at:\nChai Spot, Btm layout, Bangalore`,
+    order: `To place an order, click:\n👉 <a target="_blank" href="https://wa.me/919999999999?text=Hi%20Chai%20Spot!%20I%20want%20to%20order">WhatsApp Order Link</a>`,
+    snacks: `🍽 Snacks:\n• Bun Maska – ₹25\n• Maggi – ₹45\n• Veg Sandwich – ₹40\n• Samosa – ₹20`,
+    specials: `✨ Today's Specials:\n• Masala Kulhad Chai\n• Ginger Boost Chai\n• Cocoa Chai (limited)`,
+    offers: `🎉 Current Offers:\n• Buy 2 Masala Chai → Get ₹10 OFF\n• Combo: Chai + Bun Maska → ₹60`,
+    delivery: `🚚 Delivery Info:\n• WhatsApp Delivery available\n• Minimum order: ₹80\n• Delivery radius: 3–5 km\n• Time: 20–40 mins`,
+    payment: `💳 Payment Methods:\n• UPI (GPay/PhonePe/Paytm)\n• Cash\n• QR & card (counter)`,
+    seating: `🪑 Seating:\n• Indoor seating: 20\n• Outdoor seating: 10\n• Comfortable & cozy`,
+    wifi: `📶 Free WiFi available. Ask staff for password.`,
+    hygiene: `🧼 Hygiene:\nDaily sanitization; fresh milk & filtered water used.`,
+    chai_types: `☕ Chai Varieties:\nMasala, Ginger, Elaichi, Chocolate, Sulaimani, Cutting.`,
+    iced_tea: `❄ Iced Tea Flavors:\n• Lemon Iced Tea\n• Peach Iced Tea\nPrice: ₹50`,
+    about: `ℹ️ About Us:\nA cozy chai café serving handcrafted chai since 2025.`,
+    contact: `📞 Contact:\nPhone: 99999 99999\nEmail: hello@chaispot.com`,
+    reviews: `⭐ Reviews:\n"Best chai in town!"\n"Great kulhad chai and friendly staff."`,
+    franchise: `🏪 Franchise:\nWe offer franchise opportunities. Reply "franchise details".`,
+    gallery: `🖼 Gallery:\n(Preview images below)\n<br><img src="https://via.placeholder.com/110x80?text=Chai+1" alt="chai1" style="border-radius:8px;margin-right:6px"> <img src="https://via.placeholder.com/110x80?text=Chai+2" alt="chai2" style="border-radius:8px;margin-right:6px"> <img src="https://via.placeholder.com/110x80?text=Chai+3" alt="chai3" style="border-radius:8px">`,
+    reservation: `📘 Reservation:\nYes — message your time & number of people. We hold for 30 mins.`,
+    events: `🎉 Events:\nWe host small events & birthdays (up to 30 people).`,
+    radius: `📦 Delivery radius:\nWe deliver up to 3–5 km depending on order size.`,
+    ingredients: `🫖 Ingredients:\nFresh milk, tea leaves, ginger, elaichi, cinnamon & premium spices.`
+  };
+
+  /* ========== FAQ list (regex matches) ========== */
+  const faqs = [
+    { k: /wifi|internet/, r: data.wifi },
+    { k: /cold|ice tea|iced tea/, r: data.iced_tea },
+    { k: /special|today's special|specials|today/, r: data.specials },
+    { k: /payment|upi|pay|mode of payment/, r: data.payment },
+    { k: /parking/, r: "Street-side parking available nearby." },
+    { k: /washroom|restroom|toilet/, r: "Clean washroom facilities available." },
+    { k: /sugar free|diabetic/, r: "Yes — sugar-free chai available on request." },
+    { k: /strong chai|kadak/, r: "Ask for Kadak chai — extra strong!" },
+    { k: /light chai|less strong/, r: "We can make it light on request." },
+    { k: /snack|snacks|food/, r: data.snacks },
+    { k: /maggi|maggie/, r: "Hot Maggi is available — tasty & fresh!" },
+    { k: /sandwich/, r: "Veg, grilled & cheese sandwiches available." },
+    { k: /biscuit/, r: "We stock Parle-G, Good Day & Britannia." },
+    { k: /milk/, r: "We use fresh, daily-delivered milk." },
+    { k: /water/, r: "RO filtered drinking water is available." },
+    { k: /owner|owner info/, r: "Locally owned and run with love." },
+    { k: /delivery/, r: data.delivery },
+    { k: /franchise/, r: data.franchise },
+    { k: /offer|discount|deal/, r: data.offers },
+    { k: /loyalty|reward/, r: "Join our loyalty program — 10th chai FREE!" },
+    { k: /cup size|size/, r: "Regular cup and Kulhad sizes available." },
+    { k: /takeaway|parcel/, r: "Takeaway & parcel options available." },
+    { k: /ingredients|recipe/, r: data.ingredients },
+    { k: /healthy|health/, r: "We focus on fresh ingredients & hygiene." },
+    { k: /kids|child/, r: "Light chai & snacks suitable for kids." },
+    { k: /group|friends|seat/, r: data.seating },
+    { k: /music|ambience|vibe/, r: "Soft background music for a cozy vibe." },
+    { k: /closing|close|close time/, r: data.hours },
+    { k: /open|opening|open time/, r: data.hours }
+  ];
+
+  /* greetings */
+  const greetings = /^(hi|hello|hey|hii|heyy|namaste|good morning|good evening|sup|hola|yo)/i;
+
+  /* ========== UTILITIES ========== */
+  function addMessage(who, html){
+    // remove typing placeholder if present
+    const typing = msgBox.querySelector('.cs-msg.bot .cs-bubble.typing-placeholder');
+    if(typing) typing.parentElement.remove();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'cs-msg ' + (who === 'bot' ? 'bot' : 'user');
+    const bubble = document.createElement('div');
+    bubble.className = 'cs-bubble ' + (who === 'bot' ? 'bot' : 'user');
+
+    bubble.innerHTML = html;
+    wrap.appendChild(bubble);
+    msgBox.appendChild(wrap);
+
+    trimEmptyMessages();
+    msgBox.scrollTop = msgBox.scrollHeight;
+  }
+
+  function showTyping(){
+    const wrap = document.createElement('div');
+    wrap.className = 'cs-msg bot';
+    const bubble = document.createElement('div');
+    bubble.className = 'cs-bubble bot typing-placeholder';
+    bubble.innerHTML = '<span class="typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';
+    wrap.appendChild(bubble);
+    msgBox.appendChild(wrap);
+    msgBox.scrollTop = msgBox.scrollHeight;
+  }
+
+  function trimEmptyMessages(){
+    const bubbles = Array.from(msgBox.querySelectorAll('.cs-bubble'));
+    for(const b of bubbles){
+      if(!b.textContent.trim() && !b.querySelector('img') && !b.querySelector('a')){
+        b.parentElement.remove();
+      }
+    }
+  }
+
+  function botReply(text){
+    showTyping();
+    const delay = 350 + Math.floor(Math.random()*650);
+    setTimeout(()=> addMessage('bot', text), delay);
+  }
+
+  /* ========== core process function ========== */
+  function process(msg){
+    const t = msg.trim().toLowerCase();
+    if(!t) return;
+
+    // greetings
+    if(greetings.test(t)){
+      const greets = [
+        "Hello! 👋 How can I help you today?",
+        "Namaste! 🙏 Need suggestions?",
+        "Hi! ☕ Want something warm?"
+      ];
+      return botReply(greets[Math.floor(Math.random()*greets.length)]);
+    }
+
+    // direct commands
+    if(/menu/.test(t)) return botReply(data.menu);
+    if(/price|cost/.test(t)) return botReply(data.prices);
+    if(/time|hour|timing|hours/.test(t)) return botReply(data.hours);
+    if(/location|address|where/.test(t)) return botReply(data.location);
+    if(/order|buy|place order/.test(t)) return botReply(data.order);
+
+    if(/snack|food|eat/.test(t)) return botReply(data.snacks);
+    if(/special|today/.test(t)) return botReply(data.specials);
+    if(/offer|discount|deal|offers/.test(t)) return botReply(data.offers);
+    if(/deliver|delivery/.test(t)) return botReply(data.delivery);
+    if(/payment|upi|pay/.test(t)) return botReply(data.payment);
+    if(/seat|table|reserve|reservation/.test(t)) return botReply(data.reservation);
+    if(/wifi|internet/.test(t)) return botReply(data.wifi);
+    if(/hygiene|clean|sanit/.test(t)) return botReply(data.hygiene);
+    if(/chai type|type of chai|variety|varieties|chai types/.test(t)) return botReply(data.chai_types);
+    if(/iced|cold tea|iced tea/.test(t)) return botReply(data.iced_tea);
+    if(/about|who are you/.test(t)) return botReply(data.about);
+    if(/contact|phone|email/.test(t)) return botReply(data.contact);
+    if(/review|rating|feedback/.test(t)) return botReply(data.reviews);
+    if(/franchise|branch/.test(t)) return botReply(data.franchise);
+    if(/gallery|photo|image|photos/.test(t)) return botReply(data.gallery);
+    if(/event|birthday|party/.test(t)) return botReply(data.events);
+    if(/radius|how far|distance/.test(t)) return botReply(data.radius);
+    if(/ingredient|recipe|ingredients/.test(t)) return botReply(data.ingredients);
+
+    // FAQs (regex)
+    for(const f of faqs){
+      if(f.k.test(t)) return botReply(f.r);
+    }
+
+    // fallback
+    return botReply("Sorry, I didn't understand that 😅 Try: menu, prices, timings, location, snacks, offers, gallery.");
+  }
+
+  /* ========== EVENTS ========== */
+  btn.addEventListener('click', () => {
+    const opened = win.style.display === 'flex';
+    win.style.display = opened ? 'none' : 'flex';
+    win.setAttribute('aria-hidden', opened ? 'true' : 'false');
+    if(!opened) setTimeout(()=> input.focus(), 220);
+  });
+
+  send.addEventListener('click', () => {
+    const v = input.value.trim();
+    if(!v) return;
+    addMessage('user', escapeHtml(v));
+    input.value = '';
+    process(v);
+  });
+
+  input.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); send.click(); }
+  });
+
+  quick.addEventListener('click', (ev)=>{
+    const q = ev.target.closest('button')?.dataset.q;
+    if(!q) return;
+    addMessage('user', escapeHtml(q));
+    process(q);
+  });
+
+  /* escape user-provided text to avoid injecting HTML */
+  function escapeHtml(s){
+    return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  }
+
+  /* initial cleanup */
+  trimEmptyMessages();
+
+})();
+</script>
+<script src="bot.js"></script>
+
+</body>
+</html>

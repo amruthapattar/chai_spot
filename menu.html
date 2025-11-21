@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chai Spot - Menu</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+
+     /* Navbar Styling */
+    .navbar {
+      background: linear-gradient(90deg, #7b3f00, #b55a1b);
+      padding: 12px 20px;
+    }
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      background: #fff;
+      color: #7b3f00;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .nav-link {
+      color: #fff !important;
+      font-weight: 500;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f1e7;
+      color: #4a2c2a;
+    }
+
+    .menu-section {
+      padding: 70px 0;
+    }
+
+    .menu-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #6a3d00;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .menu-card {
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      background: #fff;
+      transition: 0.3s;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .menu-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .menu-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #6a3d00;
+      margin-top: 10px;
+    }
+
+    .menu-desc {
+      font-size: 0.95rem;
+      color: #5c4033;
+      margin: 5px 0 15px;
+    }
+
+  /* CHAT BUTTON */
+    .cs-chat-btn {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #7b3f00, #b55a1b);
+      color: white;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+      z-index: 9999999;
+    }
+
+    /* CHAT WINDOW */
+    .cs-chat-window {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      width: 360px;
+      height: 520px;
+      background: #fffaf3;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 9999999;
+    }
+
+    /* Header */
+    .cs-header {
+      background: linear-gradient(90deg, #7b3f00, #b55a1b);
+      padding: 12px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cs-header .logo {
+      width: 38px;
+      height: 38px;
+      background: white;
+      color: #7b3f00;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .cs-close-btn {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 26px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 8px;
+      opacity: 0.85;
+    }
+    .cs-close-btn:hover { opacity: 1; }
+
+    /* CLEAR CHAT BAR */
+    .cs-clear-bar {
+      background: #ffeacc;
+      padding: 6px 12px;
+      border-bottom: 1px solid #f1d7b9;
+      text-align: right;
+    }
+
+    .cs-clear-link {
+      color: #7b3f00;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: underline;
+      opacity: 0.9;
+    }
+    .cs-clear-link:hover { opacity: 1; }
+
+    /* Chat Body */
+    .cs-body { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+
+    /* Messages Area */
+    .cs-messages {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      box-sizing: border-box;
+    }
+
+    .cs-msg { display: flex; }
+    .cs-msg.bot { justify-content: flex-start; }
+    .cs-msg.user { justify-content: flex-end; }
+
+    .cs-bubble {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #ffe7c5;
+      color: #422b0c;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+    .cs-bubble.user { background: #fff3e3; border-bottom-right-radius: 6px; }
+    .cs-bubble.bot { background: #f5d8b8; border-bottom-left-radius: 6px; }
+
+    /* Input Area */
+    .cs-input {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      background: #fffaf3;
+      border-top: 1px solid #f1d7b9;
+      box-sizing: border-box;
+    }
+
+    .cs-input input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid #e0c6a0;
+      background: #fff;
+    }
+
+    .cs-input .send {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #7b3f00, #b55a1b);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+
+
+
+
+
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <div class="brand-logo">
+
+
+           <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+
+  <!-- Circular Background (Cream) -->
+  <circle cx="600" cy="600" r="560" fill="#FBF8F2"/>
+
+  <!-- Circular Outline -->
+  <circle cx="600" cy="520" r="420"
+          fill="none"
+          stroke="#754722"
+          stroke-width="35"
+          stroke-linecap="round"/>
+
+  <!-- Cup + Leaf + Steam -->
+  <g fill="#754722">
+
+    <!-- Cup Rim -->
+    <path d="M380 480 Q600 400 820 480 Q600 560 380 480" />
+
+    <!-- Cup Body -->
+    <path d="M390 500
+             Q350 640 410 740
+             Q490 880 600 880
+             Q710 880 790 740
+             Q850 640 810 500
+             Q600 560 390 500" />
+
+    <!-- Cup Handle -->
+    <path d="M820 540
+             Q940 580 900 680
+             Q875 740 810 740
+             Q830 690 830 620
+             Q830 580 820 540" />
+
+    <!-- Leaf -->
+    <path d="M720 460
+             Q840 420 860 500
+             Q820 540 720 500
+             Q710 490 720 460" />
+
+    <!-- Steam -->
+    <path d="M520 320 
+             Q540 270 520 230 
+             Q500 270 520 320" />
+    <path d="M600 300 
+             Q620 250 600 210 
+             Q580 250 600 300" />
+    <path d="M680 320 
+             Q700 270 680 230 
+             Q660 270 680 320" />
+
+  </g>
+
+  <!-- Brand Text -->
+  <g text-anchor="middle" font-family="Poppins, Arial" font-weight="700" fill="#754722">
+    <text x="600" y="1050" font-size="160" letter-spacing="8"></text>
+    <text x="600" y="1190" font-size="160" letter-spacing="8"></text>
+  </g>
+
+</svg>
+
+
+        </div> Chai Spot
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="menu.html">Menu</a></li>
+          <li class="nav-item"><a class="nav-link" href="gallerypage.html">Gallery</a></li>
+           <li class="nav-item"><a class="nav-link" href="reviews.html">Review</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="menu-section container">
+    <h2 class="menu-title">Our Menu</h2>
+
+    <div class="row g-4">
+
+      <!-- Masala Chai -->
+      <div class="col-md-4">
+        <div class="menu-card">
+          <img src="images1\vertical-view-cup-delicious-coffee-cinnamon-limes-dark-backgorund.jpg" class="menu-img" alt="Masala Chai">
+          <div class="p-3">
+            <h4 class="menu-name">Masala Chai</h4>
+            <p class="menu-desc">A rich blend of spices brewed to perfection with ultimate taste.</p>
+          </div>
+        </div>
+      </div>
+
+
+        <!-- Lemon Tea -->
+      <div class="col-md-4">
+        <div class="menu-card">
+          <img src="images1\side-view-cup-tea-with-lemon-slice-cinnamon-saucer-with-nuts-walnut-sliced-lemon-cutting-board-blue-background.jpg" class="menu-img" alt="Iced Tea">
+          <div class="p-3">
+            <h4 class="menu-name">Lemon tea/tulsi Tea</h4>
+            <p class="menu-desc">Refreshing and chilled teas to beat the heat.</p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Kulhad Chai -->
+      <div class="col-md-4">
+        <div class="menu-card">
+          <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&auto=format&fit=crop" class="menu-img" alt="Kulhad Chai">
+          <div class="p-3">
+            <h4 class="menu-name">Kulhad Chai</h4>
+            <p class="menu-desc">Served in eco-friendly kulhads for an earthy fragrance.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ginger / Elaichi / Chocolate Chai -->
+      <div class="col-md-4">
+        <div class="menu-card">
+          <img src="images1\cup-aromatic-tea-bowl-with-lemon (1).jpg" class="menu-img" alt="Flavour Chai">
+          <div class="p-3">
+            <h4 class="menu-name">Ginger / Elaichi Chai</h4>
+            <p class="menu-desc">Special flavored chai brewed with fresh ingredients.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- muffins -->
+      <div class="col-md-4">
+        <div class="menu-card">
+          <img src="https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?w=800&auto=format&fit=crop" class="menu-img" alt="Iced Tea">
+          <div class="p-3">
+            <h4 class="menu-name">Muffin and pancake</h4>
+            <p class="menu-desc">Refreshing and chilled teas to beat the heat.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Snacks -->
+      <div class="col-md-4">
+        <div class="menu-card">
+          <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop" class="menu-img" alt="Snacks">
+          <div class="p-3">
+            <h4 class="menu-name">Snacks</h4>
+            <p class="menu-desc">Biscuits, bun maska, maggi, sandwiches & more.</p>
+          </div>
+        </div>
+      </div>
+
+       
+
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<iframe src="footer.html" style="width:100%; border:0; height:150px; overflow:hidden;"></iframe>
+
+<!-- CHATBOT BUTTON -->
+  <button class="cs-chat-btn" id="csBtn">💬</button>
+
+  <!-- CHATBOT POPUP -->
+  <div class="cs-chat-window" id="csWindow">
+
+    <!-- HEADER -->
+    <div class="cs-header">
+      
+
+      <div class="header-text">
+        <div class="title">Chai Spot Assistant</div>
+        <div class="subtitle">Ask anything about our café!</div>
+      </div>
+
+      <button class="cs-close-btn" id="csClose">×</button>
+    </div>
+
+    <!-- CLEAR CHAT SECTION -->
+    <div class="cs-clear-bar">
+      <span id="csClear" class="cs-clear-link">Clear Chat</span>
+    </div>
+
+    <!-- BODY -->
+    <div class="cs-body">
+      <div class="cs-messages" id="csMessages">
+        <div class="cs-msg bot">
+          <div class="cs-bubble bot">Namaste! 👋 Welcome to Chai Spot. How can I help you today?</div>
+        </div>
+      </div>
+
+      <!-- INPUT -->
+      <div class="cs-input">
+        <input id="csInput" type="text" placeholder="Ask about menu, hours, price…" />
+        <button id="csSend" class="send">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+
+<script src="bot.js"></script>
+
+</body>
+</html>
