@@ -40,30 +40,7 @@
     let currentImage = null;
 
     // Create image upload elements if they don't exist
-    if (!document.getElementById("csImageBtn")) {
-      const uploadBtn = document.createElement("button");
-      uploadBtn.id = "csImageBtn";
-      uploadBtn.innerHTML = "📷";
-      uploadBtn.style.cssText = "background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 5px; margin-right: 5px;";
-      uploadBtn.title = "Upload image of food/chai";
-      
-      const imageInput = document.createElement("input");
-      imageInput.type = "file";
-      imageInput.id = "csImageInput";
-      imageInput.accept = "image/*";
-      imageInput.style.display = "none";
-      
-      const previewDiv = document.createElement("div");
-      previewDiv.id = "csImagePreview";
-      previewDiv.style.cssText = "display: none; padding: 5px; text-align: center; margin: 5px 0;";
-      
-      // Insert near input
-      if (input && input.parentNode) {
-        input.parentNode.insertBefore(uploadBtn, input);
-        input.parentNode.appendChild(imageInput);
-        input.parentNode.insertBefore(previewDiv, input);
-      }
-    }
+    
 
     const imageBtn = document.getElementById("csImageBtn");
     const imageInput = document.getElementById("csImageInput");
